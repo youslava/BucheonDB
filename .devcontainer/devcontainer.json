@@ -1,6 +1,6 @@
 {
   "name": "BucheonDB",
-  "image": "mcr.microsoft.com/devcontainers/python:1-3.14-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14-trixie",
   "postCreateCommand": "sudo apt-get update && sudo apt-get install -y sqlite3 && if [ -f requirements.txt ]; then pip install -r requirements.txt; fi",
   "forwardPorts": [5000],
   "customizations": {
