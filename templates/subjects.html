@@ -12,6 +12,7 @@
 <div class="row">
     <a href="/subjects/{{ s.id }}">{{ s.name }}</a>
     {{ subject_badge(s.name, s.color) }}
+    {% if session.get("is_admin") %}<a class="muted" href="/admin/edit/subject/{{ s.id }}">{{ t("edit.title") }}</a>{% endif %}
 </div>
 {% else %}
 {{ empty(t("subjects.empty")) }}

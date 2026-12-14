@@ -120,6 +120,7 @@ TRANSLATIONS = {
         "upload.new": "ждёт разбора",
         "upload.processed": "разобран",
         "upload.empty": "Файлов пока нет.",
+        "upload.add_subject": "+ Предмет",
         "upload.add_note": "+ Конспект",
         "upload.add_card": "+ Карточка",
         "upload.add_exercise": "+ Упражнение",
@@ -127,6 +128,8 @@ TRANSLATIONS = {
 
         "edit.title": "Правка",
         "edit.new": "Новая запись",
+        "edit.subject": "предмет",
+        "edit.color": "Цвет",
         "edit.note": "конспект",
         "edit.card": "карточка",
         "edit.exercise": "упражнение",
@@ -304,6 +307,7 @@ TRANSLATIONS = {
         "upload.new": "waiting to be processed",
         "upload.processed": "processed",
         "upload.empty": "No files yet.",
+        "upload.add_subject": "+ Subject",
         "upload.add_note": "+ Note",
         "upload.add_card": "+ Flashcard",
         "upload.add_exercise": "+ Exercise",
@@ -311,6 +315,8 @@ TRANSLATIONS = {
 
         "edit.title": "Edit",
         "edit.new": "New entry",
+        "edit.subject": "subject",
+        "edit.color": "Color",
         "edit.note": "note",
         "edit.card": "flashcard",
         "edit.exercise": "exercise",

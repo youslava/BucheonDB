@@ -655,6 +655,7 @@ def admin_upload():
 
 # Имя таблицы в SQL подставляется только из этого словаря
 ADMIN_TABLES = {
+    "subject": "subjects",
     "note": "notes",
     "card": "flashcards",
     "exercise": "exercises",
@@ -663,6 +664,7 @@ ADMIN_TABLES = {
 
 # Обязательные поля и ключи их названий в translations.py
 ADMIN_REQUIRED = {
+    "subject": {"name": "field.name"},
     "note": {"subject_id": "field.subject", "title": "field.title"},
     "card": {"subject_id": "field.subject", "front": "field.front", "back": "field.back"},
     "exercise": {
@@ -680,6 +682,9 @@ def admin_form_fields(kind):
 
     def text(name):
         return request.form.get(name, "").strip()
+
+    if kind == "subject":
+        return {"name": text("name"), "color": request.form.get("color") or None}
 
     fields = {"subject_id": request.form.get("subject_id")}
     if kind == "note":
