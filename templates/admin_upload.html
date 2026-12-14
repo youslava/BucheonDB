@@ -1,0 +1,43 @@
+{# Маршрут "/admin/upload" передаёт:
+   subjects  — все предметы
+   materials — последние загруженные файлы
+               (filename, kind, status, uploaded_at, subject_name, subject_color)
+
+   Форма шлёт POST /admin/upload (multipart) с полями file и subject_id. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("upload.title") }}{% endblock %}
+
+{% block main %}
+<h1>{{ t("upload.heading") }}</h1>
+
+<form method="post" action="/admin/upload" enctype="multipart/form-data" class="stack">
+    <input type="file" name="file" required>
+    <select name="subject_id">
+        {% for s in subjects %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+        {% endfor %}
+    </select>
+    <button class="button" type="submit">{{ t("upload.button") }}</button>
+</form>
+
+<h2>{{ t("upload.files") }}</h2>
+{% for m in materials %}
+<div class="row">
+    <span>{{ m.filename }}</span>
+    <span class="badge" style="background: {{ m.subject_color or '#888888' }}">{{ m.subject_name }}</span>
+    <span class="muted">{{ m.kind }} · {{ m.uploaded_at }} ·
+        {% if m.status == "new" %}{{ t("upload.new") }}{% else %}{{ t("upload.processed") }}{% endif %}
+    </span>
+</div>
+{% else %}
+<p class="empty">{{ t("upload.empty") }}</p>
+{% endfor %}
+
+<p>
+    <a href="/admin/edit/note">{{ t("upload.add_note") }}</a> ·
+    <a href="/admin/edit/card">{{ t("upload.add_card") }}</a> ·
+    <a href="/admin/edit/exercise">{{ t("upload.add_exercise") }}</a> ·
+    <a href="/admin/edit/homework">{{ t("upload.add_homework") }}</a>
+</p>
+{% endblock %}

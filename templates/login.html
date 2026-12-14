@@ -1,0 +1,17 @@
+{# Маршрут "/login" ничего не передаёт.
+   Форма шлёт POST /login с полями username, password. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("auth.login_title") }}{% endblock %}
+
+{% block main %}
+<h1>{{ t("auth.login_title") }}</h1>
+
+<form method="post" action="/login" class="stack">
+    <input type="text" name="username" placeholder="{{ t("auth.username") }}" autocomplete="username" autofocus required>
+    <input type="password" name="password" placeholder="{{ t("auth.password") }}" autocomplete="current-password" required>
+    <button class="button" type="submit">{{ t("nav.login") }}</button>
+</form>
+
+<p class="muted">{{ t("auth.no_account") }} <a href="/register">{{ t("auth.sign_up") }}</a></p>
+{% endblock %}

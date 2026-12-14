@@ -1,0 +1,35 @@
+{# Маршрут "/exercises" передаёт:
+   exercises        — упражнения (id, kind, question, subject_name, subject_color,
+                      homework_title — может быть пустым)
+   subjects         — все предметы (для фильтра)
+   selected_subject — выбранный предмет (id или None) #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("nav.exercises") }}{% endblock %}
+
+{% block main %}
+{# Подписи для значений kind из базы #}
+{% set kinds = {"choice": t("kind.choice"), "fill_in": t("kind.fill_in"), "translation": t("kind.translation")} %}
+
+<h1>{{ t("nav.exercises") }}</h1>
+
+<form class="filters" method="get" action="/exercises">
+    <select name="subject">
+        <option value="">{{ t("common.all_subjects") }}</option>
+        {% for s in subjects %}
+        <option value="{{ s.id }}" {% if selected_subject is not none and s.id|string == selected_subject|string %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+    </select>
+    <button class="button" type="submit">{{ t("common.show") }}</button>
+</form>
+
+{% for e in exercises %}
+<div class="row">
+    <a href="/exercises/{{ e.id }}">{{ e.question }}</a>
+    <span class="badge" style="background: {{ e.subject_color or '#888888' }}">{{ e.subject_name }}</span>
+    <span class="muted">{{ kinds[e.kind] }}{% if e.homework_title %} · {{ e.homework_title }}{% endif %}</span>
+</div>
+{% else %}
+<p class="empty">{{ t("exercises.empty") }}</p>
+{% endfor %}
+{% endblock %}

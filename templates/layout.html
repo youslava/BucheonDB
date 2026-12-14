@@ -1,0 +1,39 @@
+{# Общий каркас. t() и lang приходят из inject_t в app.py, отдельно передавать не нужно. #}
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1, width=device-width">
+    <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+    <title>{% block title %}{% endblock %} · {{ t("site.name") }}</title>
+</head>
+<body>
+    <nav>
+        <a class="brand" href="/">{{ t("site.name") }}</a>
+        <a href="/homework">{{ t("nav.homework") }}</a>
+        <a href="/cards">{{ t("nav.cards") }}</a>
+        <a href="/notes">{{ t("nav.notes") }}</a>
+        <a href="/exercises">{{ t("nav.exercises") }}</a>
+        <a href="/subjects">{{ t("nav.subjects") }}</a>
+        {# Как определять админа — решаешь ты (см. открытый вопрос про вход) #}
+        {% if session.get("is_admin") %}
+        <a class="admin" href="/admin/upload">{{ t("nav.admin") }}</a>
+        {% endif %}
+        <a class="lang" href="/lang/{{ 'en' if lang == 'ru' else 'ru' }}">{{ t("lang.switch") }}</a>
+        {% if session.get("user_id") %}
+        <a href="/logout">{{ t("nav.logout") }}</a>
+        {% else %}
+        <a href="/login">{{ t("nav.login") }}</a>
+        <a href="/register">{{ t("nav.register") }}</a>
+        {% endif %}
+    </nav>
+
+    {% for message in get_flashed_messages() %}
+    <div class="flash">{{ message }}</div>
+    {% endfor %}
+
+    <main>
+        {% block main %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{# Маршрут "/subjects" передаёт:
+   subjects — все предметы (id, name, color) #}
+{% extends "layout.html" %}
+{% from "macros.html" import subject_badge, empty %}
+
+{% block title %}{{ t("nav.subjects") }}{% endblock %}
+
+{% block main %}
+<h1>{{ t("nav.subjects") }}</h1>
+
+{% for s in subjects %}
+<div class="row">
+    <a href="/subjects/{{ s.id }}">{{ s.name }}</a>
+    {{ subject_badge(s.name, s.color) }}
+</div>
+{% else %}
+{{ empty(t("subjects.empty")) }}
+{% endfor %}
+{% endblock %}

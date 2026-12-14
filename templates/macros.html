@@ -1,0 +1,9 @@
+{# Общие макросы: {% from "macros.html" import subject_badge, empty %} #}
+
+{% macro subject_badge(name, color) -%}
+<span class="badge" style="background: {{ color or '#888888' }}">{{ name }}</span>
+{%- endmacro %}
+
+{% macro empty(text) -%}
+<p class="empty">{{ text }}</p>
+{%- endmacro %}

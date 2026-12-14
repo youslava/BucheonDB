@@ -1,0 +1,18 @@
+{# Маршрут "/register" ничего не передаёт.
+   Форма шлёт POST /register с полями username, password, confirmation. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("nav.register") }}{% endblock %}
+
+{% block main %}
+<h1>{{ t("nav.register") }}</h1>
+
+<form method="post" action="/register" class="stack">
+    <input type="text" name="username" placeholder="{{ t("auth.username") }}" autocomplete="username" autofocus required>
+    <input type="password" name="password" placeholder="{{ t("auth.password") }}" autocomplete="new-password" required>
+    <input type="password" name="confirmation" placeholder="{{ t("auth.password_again") }}" autocomplete="new-password" required>
+    <button class="button" type="submit">{{ t("auth.create") }}</button>
+</form>
+
+<p class="muted">{{ t("auth.have_account") }} <a href="/login">{{ t("nav.login") }}</a></p>
+{% endblock %}

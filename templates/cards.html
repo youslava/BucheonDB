@@ -1,0 +1,48 @@
+{# Маршрут "/cards" передаёт:
+   decks — колоды по предметам: (id, name, color, total, due)
+           total — всего карточек, due — сколько к повторению сегодня
+   q     — поисковая строка (или пустая)
+   selected_subject — id предмета из ?subject= (тогда в decks только он) или None
+   cards — найденные карточки (front, back, subject_name, subject_color);
+           нужен только если q не пустая, иначе передай пустой список #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("nav.cards") }}{% endblock %}
+
+{% block main %}
+<h1>{{ t("nav.cards") }}</h1>
+
+<form class="filters" method="get" action="/cards">
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t("cards.search") }}" autocomplete="off">
+    <button class="button" type="submit">{{ t("common.find") }}</button>
+</form>
+
+{% if q %}
+<h2>{{ t("cards.results") }}</h2>
+{% for c in cards %}
+<div class="row">
+    <strong>{{ c.front }}</strong> — {{ c.back }}
+    <span class="badge" style="background: {{ c.subject_color or '#888888' }}">{{ c.subject_name }}</span>
+</div>
+{% else %}
+<p class="empty">{{ t("cards.nothing") }}</p>
+{% endfor %}
+{% else %}
+<h2>{{ t("cards.decks") }}</h2>
+{% if selected_subject is not none %}
+<a class="button" href="/cards/study?subject={{ selected_subject }}">{{ t("cards.study_deck") }}</a>
+<a class="button secondary" href="/cards">{{ t("cards.all_decks") }}</a>
+{% else %}
+<a class="button" href="/cards/study">{{ t("cards.study_all") }}</a>
+{% endif %}
+{% for d in decks %}
+<div class="row">
+    <span class="badge" style="background: {{ d.color or '#888888' }}">{{ d.name }}</span>
+    <a href="/cards?subject={{ d.id }}">{{ d.name }}</a>
+    <span class="muted">{{ t("cards.total") }} {{ d.total }}, {{ t("cards.due") }} {{ d.due }}</span>
+</div>
+{% else %}
+<p class="empty">{{ t("cards.no_decks") }}</p>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,80 @@
+{# Маршрут "/admin/edit/..." передаёт:
+   kind     — что правим: "note", "card", "exercise" или "homework"
+   item     — запись из базы для правки или None для новой
+   subjects — все предметы
+   notes    — конспекты (нужны для kind = "card", необязательное поле)
+   homework — домашки (нужны для kind = "exercise", необязательное поле)
+
+   Форма шлёт POST на тот же адрес, с которого открыта страница.
+   Как устроены адреса вида /admin/edit/<kind>/<id> — решаешь ты. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("edit.title") }}{% endblock %}
+
+{% block main %}
+{# Если запись новая (item = None), подставляем пустой словарь, чтобы поля были пустыми #}
+{% set item = item or {} %}
+{# Подписи для значений из базы #}
+{% set statuses = {"todo": t("status.todo"), "in_progress": t("status.in_progress"), "done": t("status.done")} %}
+{% set kinds = {"choice": t("kind.choice"), "fill_in": t("kind.fill_in"), "translation": t("kind.translation")} %}
+{% set titles = {"note": t("edit.note"), "card": t("edit.card"), "exercise": t("edit.exercise"), "homework": t("edit.homework")} %}
+
+<h1>{% if item.id %}{{ t("edit.title") }}{% else %}{{ t("edit.new") }}{% endif %}: {{ titles[kind] }}</h1>
+
+<form method="post" class="stack">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    {% if item.id %}<input type="hidden" name="id" value="{{ item.id }}">{% endif %}
+
+    <select name="subject_id">
+        {% for s in subjects %}
+        <option value="{{ s.id }}" {% if item.subject_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+    </select>
+
+    {% if kind == "note" %}
+        <input type="text" name="title" value="{{ item.title }}" placeholder="{{ t("edit.heading") }}" autocomplete="off" required>
+        <textarea name="body" rows="14" placeholder="{{ t("edit.body") }}">{{ item.body or "" }}</textarea>
+
+    {% elif kind == "card" %}
+        <select name="note_id">
+            <option value="">{{ t("edit.no_note") }}</option>
+            {% for n in notes %}
+            <option value="{{ n.id }}" {% if item.note_id == n.id %}selected{% endif %}>{{ n.title }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="front" value="{{ item.front }}" placeholder="{{ t("edit.front") }}" autocomplete="off" required>
+        <input type="text" name="back" value="{{ item.back }}" placeholder="{{ t("edit.back_side") }}" autocomplete="off" required>
+        <input type="text" name="example" value="{{ item.example or "" }}" placeholder="{{ t("edit.example") }}" autocomplete="off">
+
+    {% elif kind == "exercise" %}
+        <select name="homework_id">
+            <option value="">{{ t("edit.no_homework") }}</option>
+            {% for hw in homework %}
+            <option value="{{ hw.id }}" {% if item.homework_id == hw.id %}selected{% endif %}>{{ hw.title }}</option>
+            {% endfor %}
+        </select>
+        <select name="exercise_kind">
+            {% for value, label in kinds.items() %}
+            <option value="{{ value }}" {% if item.kind == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <textarea name="question" placeholder="{{ t("edit.question") }}" required>{{ item.question }}</textarea>
+        <input type="text" name="answer" value="{{ item.answer }}" placeholder="{{ t("edit.answer") }}" autocomplete="off" required>
+        <textarea name="options" placeholder="{{ t("edit.options") }}">{{ item.options or "" }}</textarea>
+
+    {% elif kind == "homework" %}
+        <input type="text" name="title" value="{{ item.title }}" placeholder="{{ t("common.title") }}" autocomplete="off" required>
+        <textarea name="description" placeholder="{{ t("common.what_to_do") }}">{{ item.description or "" }}</textarea>
+        <input type="date" name="due_date" value="{{ item.due_date }}" required>
+        <select name="status">
+            {% for value, label in statuses.items() %}
+            <option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    {% endif %}
+
+    <button class="button" type="submit">{{ t("common.save") }}</button>
+</form>
+
+<p><a href="/admin/upload">← {{ t("edit.to_admin") }}</a></p>
+{% endblock %}

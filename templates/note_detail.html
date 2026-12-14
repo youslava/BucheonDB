@@ -1,0 +1,29 @@
+{# Маршрут "/notes/<id>" передаёт:
+   note  — конспект (id, title, body, updated_at, subject_name, subject_color)
+   cards — карточки, созданные из этого конспекта (front, back)
+
+   body хранится в Markdown. Сейчас он выводится как обычный текст;
+   превратить Markdown в HTML (например, библиотекой markdown) — твоя часть. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ note.title }}{% endblock %}
+
+{% block main %}
+<h1>{{ note.title }}</h1>
+
+<p>
+    <span class="badge" style="background: {{ note.subject_color or '#888888' }}">{{ note.subject_name }}</span>
+    <span class="muted">{{ t("common.updated") }} {{ note.updated_at }}</span>
+</p>
+
+<div class="pre">{{ note.body }}</div>
+
+<h2>{{ t("note.cards") }}</h2>
+{% for c in cards %}
+<div class="row"><strong>{{ c.front }}</strong> — {{ c.back }}</div>
+{% else %}
+<p class="empty">{{ t("note.no_cards") }}</p>
+{% endfor %}
+
+<p><a href="/notes">← {{ t("note.back") }}</a></p>
+{% endblock %}

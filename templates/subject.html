@@ -1,0 +1,58 @@
+{# Маршрут "/subjects/<id>" передаёт:
+   subject   — предмет (id, name, color)
+   homework  — домашки этого предмета (id, title, due_date, status)
+   notes     — конспекты (id, title)
+   cards     — число карточек предмета (число)
+   exercises — упражнения (id, kind, question) #}
+{% extends "layout.html" %}
+
+{% block title %}{{ subject.name }}{% endblock %}
+
+{% block main %}
+{# Подписи для значений из базы #}
+{% set statuses = {"todo": t("status.todo"), "in_progress": t("status.in_progress"), "done": t("status.done")} %}
+{% set kinds = {"choice": t("kind.choice"), "fill_in": t("kind.fill_in"), "translation": t("kind.translation")} %}
+
+<h1>
+    {{ subject.name }}
+    <span class="badge" style="background: {{ subject.color or '#888888' }}">{{ subject.name }}</span>
+</h1>
+
+<section>
+    <h2>{{ t("nav.homework") }}</h2>
+    {% for hw in homework %}
+    <div class="row">
+        <a href="/homework/{{ hw.id }}">{{ hw.title }}</a>
+        <span class="muted">{{ t("common.until") }} {{ hw.due_date }} · {{ statuses[hw.status] }}</span>
+    </div>
+    {% else %}
+    <p class="empty">{{ t("subject.no_homework") }}</p>
+    {% endfor %}
+</section>
+
+<section>
+    <h2>{{ t("nav.cards") }}</h2>
+    <p>{{ t("subject.total_cards") }} <strong>{{ cards }}</strong>. <a href="/cards?subject={{ subject.id }}">{{ t("subject.open_deck") }}</a></p>
+</section>
+
+<section>
+    <h2>{{ t("nav.notes") }}</h2>
+    {% for n in notes %}
+    <div class="row"><a href="/notes/{{ n.id }}">{{ n.title }}</a></div>
+    {% else %}
+    <p class="empty">{{ t("subject.no_notes") }}</p>
+    {% endfor %}
+</section>
+
+<section>
+    <h2>{{ t("nav.exercises") }}</h2>
+    {% for e in exercises %}
+    <div class="row">
+        <a href="/exercises/{{ e.id }}">{{ e.question }}</a>
+        <span class="muted">{{ kinds[e.kind] }}</span>
+    </div>
+    {% else %}
+    <p class="empty">{{ t("subject.no_exercises") }}</p>
+    {% endfor %}
+</section>
+{% endblock %}

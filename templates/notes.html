@@ -1,0 +1,33 @@
+{# Маршрут "/notes" передаёт:
+   notes            — конспекты (id, title, updated_at, subject_name, subject_color)
+   subjects         — все предметы (для фильтра)
+   selected_subject — выбранный предмет (id или None)
+   q                — строка поиска (или пустая) #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("nav.notes") }}{% endblock %}
+
+{% block main %}
+<h1>{{ t("nav.notes") }}</h1>
+
+<form class="filters" method="get" action="/notes">
+    <select name="subject">
+        <option value="">{{ t("common.all_subjects") }}</option>
+        {% for s in subjects %}
+        <option value="{{ s.id }}" {% if selected_subject is not none and s.id|string == selected_subject|string %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t("notes.search") }}" autocomplete="off">
+    <button class="button" type="submit">{{ t("common.find") }}</button>
+</form>
+
+{% for n in notes %}
+<div class="row">
+    <a href="/notes/{{ n.id }}">{{ n.title }}</a>
+    <span class="badge" style="background: {{ n.subject_color or '#888888' }}">{{ n.subject_name }}</span>
+    <span class="muted">{{ t("common.updated") }} {{ n.updated_at }}</span>
+</div>
+{% else %}
+<p class="empty">{{ t("notes.empty") }}</p>
+{% endfor %}
+{% endblock %}

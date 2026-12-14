@@ -1,0 +1,104 @@
+{# Маршрут "/homework" передаёт:
+   homework         — список домашек
+                      (id, title, due_date, status, subject_name, subject_color)
+   subjects         — все предметы (для фильтра и формы)
+   selected_subject — выбранный предмет из фильтра (id или None)
+   selected_status  — выбранный статус (строка или None)
+   selected_due     — выбранный срок: "overdue" / "week" / None
+
+   Формы шлют:
+   GET  /homework?subject=&status=&due=   — фильтры
+   POST /homework  action=done, id=...    — отметить выполненной
+   POST /homework  action=add, subject_id, title, description, due_date — добавить #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("nav.homework") }}{% endblock %}
+
+{% block main %}
+{# Подписи для значений status из базы #}
+{% set statuses = {"todo": t("status.todo"), "in_progress": t("status.in_progress"), "done": t("status.done")} %}
+
+<h1>{{ t("nav.homework") }}</h1>
+
+{% if not session.get("user_id") %}
+<p class="empty">{{ t("homework.login_hint") }}</p>
+{% else %}
+
+<form class="filters" method="get" action="/homework">
+    <select name="subject">
+        <option value="">{{ t("common.all_subjects") }}</option>
+        {% for s in subjects %}
+        <option value="{{ s.id }}" {% if selected_subject is not none and s.id|string == selected_subject|string %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="status">
+        <option value="">{{ t("homework.any_status") }}</option>
+        {% for value, label in statuses.items() %}
+        <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="due">
+        <option value="">{{ t("homework.any_due") }}</option>
+        <option value="overdue" {% if selected_due == "overdue" %}selected{% endif %}>{{ t("homework.overdue") }}</option>
+        <option value="week" {% if selected_due == "week" %}selected{% endif %}>{{ t("homework.week") }}</option>
+    </select>
+
+    <button class="button" type="submit">{{ t("common.show") }}</button>
+</form>
+
+{% if homework %}
+<table>
+    <thead>
+        <tr>
+            <th>{{ t("common.subject") }}</th>
+            <th>{{ t("common.title") }}</th>
+            <th>{{ t("homework.due") }}</th>
+            <th>{{ t("homework.status") }}</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for hw in homework %}
+        <tr>
+            <td><span class="badge" style="background: {{ hw.subject_color or '#888888' }}">{{ hw.subject_name }}</span></td>
+            <td><a href="/homework/{{ hw.id }}">{{ hw.title }}</a></td>
+            <td>{{ hw.due_date }}</td>
+            <td>{{ statuses[hw.status] }}</td>
+            <td>
+                {% if hw.status != "done" %}
+                <form method="post" action="/homework">
+                    <input type="hidden" name="id" value="{{ hw.id }}">
+                    <button class="button small" name="action" value="done" type="submit">{{ t("status.done") }}</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty">{{ t("homework.empty") }}</p>
+{% endif %}
+
+<h2>{{ t("homework.add") }}</h2>
+{% if subjects %}
+<form method="post" action="/homework" class="stack">
+    <input type="hidden" name="action" value="add">
+    <select name="subject_id">
+        {% for s in subjects %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+        {% endfor %}
+    </select>
+    <input type="text" name="title" placeholder="{{ t("common.title") }}" autocomplete="off" required>
+    <textarea name="description" placeholder="{{ t("common.what_to_do") }}"></textarea>
+    <input type="date" name="due_date" required>
+    <button class="button" type="submit">{{ t("common.add") }}</button>
+</form>
+{% else %}
+<p class="empty">{{ t("homework.need_subject") }}</p>
+{% endif %}
+
+{% endif %}
+{% endblock %}

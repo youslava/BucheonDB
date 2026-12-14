@@ -1,0 +1,38 @@
+{# Маршрут "/cards/study" передаёт:
+   card — текущая карточка (id, front, back, example) или None, если всё пройдено
+   left — сколько карточек осталось на сегодня (число)
+   study_url — адрес повторения (с ?subject=, если выбрана одна колода)
+
+   Кнопки шлют POST на study_url с полями card_id и known (1 = знаю, 0 = не знаю).
+   Ответ скрыт под <details>, JavaScript не нужен. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("study.title") }}{% endblock %}
+
+{% block main %}
+<h1>{{ t("study.title") }}</h1>
+
+{% if card %}
+<p class="muted">{{ t("study.left") }} {{ left }}</p>
+
+<div class="card">
+    <p class="front">{{ card.front }}</p>
+    <details>
+        <summary>{{ t("study.show_answer") }}</summary>
+        <p class="back">{{ card.back }}</p>
+        {% if card.example %}
+        <p class="muted">{{ card.example }}</p>
+        {% endif %}
+    </details>
+</div>
+
+<form method="post" action="{{ study_url }}" class="actions">
+    <input type="hidden" name="card_id" value="{{ card.id }}">
+    <button class="button secondary" name="known" value="0" type="submit">{{ t("study.dont_know") }}</button>
+    <button class="button" name="known" value="1" type="submit">{{ t("study.know") }}</button>
+</form>
+{% else %}
+<p class="empty">{{ t("study.all_done") }}</p>
+<a class="button" href="/cards">{{ t("study.to_decks") }}</a>
+{% endif %}
+{% endblock %}

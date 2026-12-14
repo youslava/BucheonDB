@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% from "macros.html" import subject_badge, empty %}
+{% block title %}{{ t("home.title") }}{% endblock %}
+{% block main %}
+<h1>{{ t("home.title") }}</h1>
+<section>
+    <h2>{{ t("home.deadlines") }}</h2>
+    {% for hw in deadlines %}
+    <div class="row">
+        <a href="/homework/{{ hw.id }}">{{ hw.title }}</a>
+        {{ subject_badge(hw.subject_name, hw.subject_color) }}
+        <span class="muted">{{ t("common.until") }} {{ hw.due_date }}</span>
+    </div>
+    {% else %}
+    {{ empty(t("home.no_deadlines")) }}
+    {% endfor %}
+</section>
+<section>
+    <h2>{{ t("home.cards") }}</h2>
+    {% if due_cards %}
+    <p>{{ t("home.due_today") }} <strong>{{ due_cards }}</strong></p>
+    <a class="button" href="/cards/study">{{ t("home.start") }}</a>
+    {% else %}
+    {{ empty(t("home.no_cards")) }}
+    {% endif %}
+</section>
+<section>
+    <h2>{{ t("home.recent") }}</h2>
+    {% for m in recent %}
+    <div class="row">
+        <span>{{ m.filename }}</span>
+        {{ subject_badge(m.subject_name, m.subject_color) }}
+        <span class="muted">{{ m.uploaded_at }}</span>
+    </div>
+    {% else %}
+    {{ empty(t("home.no_materials")) }}
+    {% endfor %}
+</section>
+{% endblock %}

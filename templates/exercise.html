@@ -1,0 +1,46 @@
+{# Маршрут "/exercises/<id>" передаёт:
+   exercise — упражнение (id, kind, question)
+   options  — список вариантов ответа (для kind = "choice"; в базе это JSON,
+              разобрать его в список — твоя часть). Для остальных типов — пустой список.
+   result   — None, пока ответа нет; после проверки словарь:
+              (given_answer, is_correct, answer)
+
+   Форма шлёт POST /exercises/<id> с полем answer. #}
+{% extends "layout.html" %}
+
+{% block title %}{{ t("exercise.title") }}{% endblock %}
+
+{% block main %}
+{# Подписи для значений kind из базы #}
+{% set kinds = {"choice": t("kind.choice"), "fill_in": t("kind.fill_in"), "translation": t("kind.translation")} %}
+
+<h1>{{ t("exercise.title") }}</h1>
+<p class="muted">{{ kinds[exercise.kind] }}</p>
+
+<p class="question">{{ exercise.question }}</p>
+
+{% if result %}
+<div class="result {{ 'ok' if result.is_correct else 'fail' }}">
+    {% if result.is_correct %}
+    <strong>{{ t("exercise.correct") }}</strong>
+    {% else %}
+    <strong>{{ t("exercise.wrong") }}</strong> {{ t("exercise.your_answer") }} {{ result.given_answer }}. {{ t("exercise.right_answer") }} {{ result.answer }}
+    {% endif %}
+</div>
+<a class="button" href="/exercises">{{ t("exercise.to_list") }}</a>
+<a class="button secondary" href="/exercises/{{ exercise.id }}">{{ t("exercise.again") }}</a>
+{% else %}
+<form method="post" action="/exercises/{{ exercise.id }}" class="stack">
+    {% if exercise.kind == "choice" %}
+        {% for option in options %}
+        <label class="option">
+            <input type="radio" name="answer" value="{{ option }}" required> {{ option }}
+        </label>
+        {% endfor %}
+    {% else %}
+        <input type="text" name="answer" autocomplete="off" autofocus required>
+    {% endif %}
+    <button class="button" type="submit">{{ t("exercise.check") }}</button>
+</form>
+{% endif %}
+{% endblock %}
